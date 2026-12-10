@@ -1,0 +1,55 @@
+# D'RESTO — deploy produksi di home server / CasaOS.
+# CasaOS sendiri memakai port 80, jadi app dipublish di 8080.
+# Semua secret (DB password, APP_KEY) HANYA di file .env (tidak di-commit),
+# yang dibuat dari .env.production.example.
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080" # host:container — image serversideup fpm-nginx listen di 8080
+    env_file:
+      - .env # salinan .env.production.example yang sudah diisi
+    environment:
+      # --- Laravel automations milik serversideup (jalan tiap container start) ---
+      AUTORUN_ENABLED: "true" # master switch
+      AUTORUN_LARAVEL_STORAGE_LINK: "true" # php artisan storage:link (idempoten)
+      AUTORUN_LARAVEL_MIGRATION: "true" # php artisan migrate --force setelah DB siap
+      # Seed TIDAK otomatis (seeder hanya dijalankan manual sekali, lihat README).
+      # --- Performance produksi ---
+      PHP_OPCACHE_ENABLE: "1"
+    depends_on:
+      db:
+        condition: service_healthy # app baru start migrasi setelah postgres siap
+    restart: unless-stopped
+    volumes:
+      # Upload admin (menu/package/area photos) lives di storage/app/public.
+      # Named volume (bukan bind mount): saat pertama dibuat, Docker otomatis
+      # menyalin foto bawaan dari image ke volume, lalu upload stead persisten.
+      - app-storage:/var/www/html/storage/app
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-dresto}
+      POSTGRES_USER: ${DB_USERNAME:-dresto}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD di file .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    # Sengaja TIDAK ada `ports:` — postgres hanya bisa diakses service `app`,
+    # tidak terekspos ke LAN/internet.
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pgdata: # data postgres persisten antar restart/update
+  app-storage: # upload storage/app persisten antar rebuild image

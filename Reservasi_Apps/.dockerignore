@@ -1,0 +1,23 @@
+# Build context slim: yang dicoret di sini TIDAK masuk ke image.
+# - vendor/node_modules/public-build dirakit ulang di dalam Dockerfile
+# - .env disuntik saat runtime via `env_file: .env` di docker-compose.yml
+# - admin_tamplate tidak dipakai aplikasi (tidak ada referensi di kode) -> buang dari image
+
+.git
+.gitignore
+.env
+.env.*
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+storage/logs/*
+storage/*.key
+storage/pail
+admin_tamplate
+.phpunit.cache
+.phpunit.result.cache
+npm-debug.log
+yarn-error.log
+.DS_Store

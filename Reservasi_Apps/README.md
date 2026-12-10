@@ -137,3 +137,54 @@ php artisan serve
 ## Readiness for Phase 5
 - Polish targets: dark-themed pagination, gallery/ERD docs, photo attribution already in `docs/IMAGE_ATTRIBUTION.md`.
 - All Phase 1–4 suites green; floor-plan coordinates shared between admin editor and public wizard (single source of truth).
+
+## Deploy with Docker (home server / CasaOS, port 8080)
+
+Image produksi: multi-stage `Dockerfile` — stage `node:20` (`npm ci && npm run build`)
+menghasilkan `public/build`, stage `serversideup/php:8.3-fpm-nginx` menjalankan
+`composer install --no-dev --optimize-autoloader`, `pdo_pgsql` dijamin tersedia,
+permission `storage` + `bootstrap/cache` milik `www-data`. Compose menjalankan
+`postgres:16-alpine` (tanpa port keluar, hanya `healthcheck` + volume `pgdata`)
+dan service `app` di `8080:8080` (port 80 dipakai CasaOS). Migrasi +
+`storage:link` otomatis tiap container start via
+`AUTORUN_ENABLED` / `AUTORUN_LARAVEL_MIGRATION` / `AUTORUN_LARAVEL_STORAGE_LINK`
+milik serversideup; upload di `storage/app` persisten lewat named volume
+`app-storage` (Docker menyalin foto bawaan image ke volume saat pertama dibuat).
+
+Langkah di server (di dalam folder `Reservasi_Apps/` yang berisi `docker-compose.yml`):
+
+```bash
+# 1. Siapkan env produksi (sekali saja)
+cp .env.production.example .env
+nano .env   # isi DB_PASSWORD + POSTGRES_PASSWORD (harus SAMA),
+            # ADMIN_EMAIL / ADMIN_PASSWORD; biarkan APP_KEY kosong dulu.
+            # Pastikan: DB_HOST=db, APP_URL=https://dresto.dapa.site
+
+# 2. Build + jalankan (migrasi + storage:link jalan otomatis)
+docker compose up -d --build
+docker compose logs -f app   # tunggu "Running migrations" -> "optimize" selesai
+
+# 3. Generate APP_KEY di dalam container (sekali saja, lalu restart)
+docker compose exec app php artisan key:generate --force
+docker compose restart app
+
+# 4. Seeding AWAL saja (sekali saja — seeder idempoten via firstOrCreate,
+#    tapi AUTORUN sengaja tidak --seed agar restart tidak menumpuk data)
+docker compose exec app php artisan migrate --force
+docker compose exec app php artisan db:seed --force
+
+# 5. Verifikasi
+curl -I http://localhost:8080/          # 200 OK
+docker compose exec app php -m | grep pdo_pgsql   # harus muncul pdo_pgsql
+```
+
+Update berikutnya (tanpa hapus data — volume `pgdata` + `app-storage` aman):
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+Catatan reverse-proxy: di CasaOS / Nginx Proxy Manager arahkan host
+`dresto.dapa.site` ke `http://<ip-server>:8080`, paksa HTTPS. `APP_URL` di `.env`
+harus URL publik (https), bukan `localhost`, agar link/asset Vite benar.
