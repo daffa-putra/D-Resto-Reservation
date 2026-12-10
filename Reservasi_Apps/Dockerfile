@@ -58,6 +58,19 @@ RUN composer dump-autoload --optimize --no-dev --classmap-authoritative \
 USER root
 RUN chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
+
+# Bekal foto seed untuk volume: /seed-storage TIDAK di-mount volume apa pun
+# sehingga isinya selalu sama dengan image. Lihat penjelasan di
+# docker/entrypoint/49-seed-storage-sync.sh. (~4 MB, hanya foto seed.)
+RUN mkdir -p /seed-storage \
+    && cp -r storage/app/public/menus storage/app/public/packages storage/app/public/areas storage/app/public/restaurant /seed-storage/ \
+    && chown -R www-data:www-data /seed-storage
+
+# Startup hook serversideup: semua *.sh di /etc/entrypoint.d dieksekusi urut
+# sort -V, jadi 49-seed-storage-sync.sh berjalan SEBELUM 50-laravel-automations
+# (storage:link + migrate). Hanya menambah file yang hilang di volume.
+COPY docker/entrypoint/49-seed-storage-sync.sh /etc/entrypoint.d/49-seed-storage-sync.sh
+RUN chmod +x /etc/entrypoint.d/49-seed-storage-sync.sh
 USER www-data
 
 # serversideup fpm-nginx listen di 8080 (cocok dgn mapping 8080:8080 di compose)

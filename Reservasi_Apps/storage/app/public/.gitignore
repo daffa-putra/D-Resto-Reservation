@@ -1,2 +1,10 @@
-*
-!.gitignore
+# Foto seed bawaan (areas/menus/packages/restaurant) DILACAK git agar ikut
+# ter-push dan terbake ke Docker image di server. Pola /* hanya mengabaikan
+# entri di level ini; isi folder yang di-un-ignore ikut terlacak. File lepas
+# lain (upload liar, file sementara) tetap di-ignore.
+/*
+!/.gitignore
+!/areas/
+!/menus/
+!/packages/
+!/restaurant/
