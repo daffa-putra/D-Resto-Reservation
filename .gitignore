@@ -1,2 +1,8 @@
 *.zip
 *.docx
+Reservasi_Apps/admin_tamplate/
+.DS_Store
+*.pdf
+*.pptx
+*.docx
+*.zip
