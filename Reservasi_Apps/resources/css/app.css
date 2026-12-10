@@ -1,0 +1,369 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Phase 0 — D'RESTO design tokens & primitives.
+   Flat premium luxury: gold stays the single accent, gradients and
+   heavy shadows removed, one spacing/type rhythm, EN-only copy. */
+
+@layer base {
+    :root {
+        color-scheme: dark;
+    }
+    html {
+        scroll-behavior: smooth;
+    }
+    body {
+        @apply bg-ink text-cream font-sans antialiased;
+    }
+    ::selection {
+        background: #d4af37;
+        color: #0b0b0b;
+    }
+    :focus-visible {
+        outline: 2px solid #d4af37;
+        outline-offset: 2px;
+    }
+
+    /* Reserve space under the sticky navbar so the "RESERVATION"
+       eyebrow is never clipped. Shared by all reservation steps.
+       Specificity beats Tailwind's .pt-10 so all 12 sections are fixed at once. */
+    #main-content > section {
+        scroll-margin-top: 5.5rem;
+        padding-top: 3rem;
+    }
+    @media (min-width: 768px) {
+        #main-content > section {
+            padding-top: 4rem;
+        }
+    }
+
+    /* ---------- Date / time inputs: dark theme + gold picker icon ---------- */
+    input[type='date'],
+    input[type='time'],
+    input[type='datetime-local'],
+    input[type='month'],
+    input[type='week'] {
+        color-scheme: dark;
+    }
+    /* Empty date/time shows muted text like other placeholders;
+       filled shows cream. Works with `required` (empty = :invalid). */
+    input[type='date'].input-lux:invalid,
+    input[type='time'].input-lux:invalid {
+        color: #b8b8b8;
+    }
+    input[type='date']::-webkit-datetime-edit,
+    input[type='time']::-webkit-datetime-edit {
+        color: inherit;
+    }
+    input[type='date']::-webkit-datetime-edit-text,
+    input[type='date']::-webkit-datetime-edit-month-field,
+    input[type='date']::-webkit-datetime-edit-day-field,
+    input[type='date']::-webkit-datetime-edit-year-field,
+    input[type='time']::-webkit-datetime-edit-hour-field,
+    input[type='time']::-webkit-datetime-edit-minute-field,
+    input[type='time']::-webkit-datetime-edit-ampm-field {
+        color: inherit;
+    }
+    input[type='date']::-webkit-datetime-edit-text,
+    input[type='time']::-webkit-datetime-edit-text {
+        opacity: 0.7;
+    }
+    /* Gold calendar/clock icon: filter maps the native dark glyph to #D4AF37.
+       Firefox follows `color-scheme: dark` automatically (no pseudo-element). */
+    input[type='date']::-webkit-calendar-picker-indicator,
+    input[type='time']::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        opacity: 1;
+        width: 20px;
+        height: 20px;
+        margin-left: 8px;
+        padding: 2px;
+        border-radius: 6px;
+        filter: invert(71%) sepia(58%) saturate(501%) hue-rotate(3deg) brightness(105%) contrast(96%);
+        transition: background-color 0.15s ease, filter 0.15s ease;
+    }
+    input[type='date']::-webkit-calendar-picker-indicator:hover,
+    input[type='time']::-webkit-calendar-picker-indicator:hover {
+        background-color: rgba(212, 175, 55, 0.15);
+        filter: invert(80%) sepia(55%) saturate(600%) hue-rotate(2deg) brightness(115%) contrast(95%);
+    }
+    input[type='date']::-webkit-calendar-picker-indicator:focus-visible,
+    input[type='time']::-webkit-calendar-picker-indicator:focus-visible {
+        outline: 2px solid #d4af37;
+        outline-offset: 2px;
+    }
+
+    /* ---------- Number inputs: hide native spinners globally ----------
+       Replaced by custom −/+ buttons (step 1 guests, step 3 dishes). */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        appearance: none;
+        display: none;
+        margin: 0;
+    }
+    input[type='number'] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+
+    /* ---------- Checkboxes / radios: dark + gold, shared theme ----------
+       Applies to existing `accent-gold` inputs (reservation + admin) and
+       the new `check-lux` class. Keeps accent-color as fallback. */
+    input[type='checkbox'].accent-gold,
+    input[type='checkbox'].check-lux,
+    input[type='radio'].accent-gold,
+    input[type='radio'].check-lux {
+        -webkit-appearance: none;
+        appearance: none;
+        accent-color: #d4af37;
+        flex-shrink: 0;
+        display: inline-grid;
+        place-content: center;
+        width: 20px;
+        height: 20px;
+        min-width: 20px;
+        min-height: 20px;
+        margin: 0;
+        background-color: #171717;
+        border: 1.5px solid rgba(212, 175, 55, 0.6);
+        cursor: pointer;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    input[type='checkbox'].accent-gold,
+    input[type='checkbox'].check-lux {
+        border-radius: 6px;
+    }
+    input[type='radio'].accent-gold,
+    input[type='radio'].check-lux {
+        border-radius: 9999px;
+    }
+    input[type='checkbox'].accent-gold:hover,
+    input[type='checkbox'].check-lux:hover,
+    input[type='radio'].accent-gold:hover,
+    input[type='radio'].check-lux:hover {
+        border-color: #d4af37;
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+    input[type='checkbox'].accent-gold:checked,
+    input[type='checkbox'].check-lux:checked {
+        background-color: #171717;
+        border-color: #d4af37;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23D4AF37' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E");
+        background-size: 14px 14px;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+    input[type='radio'].accent-gold:checked,
+    input[type='radio'].check-lux:checked {
+        background-color: #171717;
+        border-color: #d4af37;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='5' fill='%23D4AF37'/%3E%3C/svg%3E");
+        background-size: 12px 12px;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+    input[type='checkbox'].accent-gold:focus-visible,
+    input[type='checkbox'].check-lux:focus-visible,
+    input[type='radio'].accent-gold:focus-visible,
+    input[type='radio'].check-lux:focus-visible {
+        outline: 2px solid #d4af37;
+        outline-offset: 2px;
+    }
+    input[type='checkbox'].accent-gold:disabled,
+    input[type='checkbox'].check-lux:disabled,
+    input[type='radio'].accent-gold:disabled,
+    input[type='radio'].check-lux:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    select option {
+        background-color: #171717;
+        color: #f5f5f5;
+    }
+    .skip-link {
+        @apply sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-gold focus:text-ink focus:font-semibold;
+    }
+}
+
+@layer components {
+    /* ---------- Buttons (flat, one accent) ---------- */
+    .btn-gold {
+        @apply inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-lg font-semibold text-ink bg-gold hover:bg-gold-light active:bg-gold-deep disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ink transition-colors;
+    }
+    .btn-outline-gold {
+        @apply inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-lg font-semibold text-gold border border-gold/60 hover:bg-gold/10 active:bg-gold/20 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-gold transition-colors;
+    }
+    .btn-danger {
+        @apply inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-lg font-semibold text-red-200 border border-red-400/50 hover:bg-red-500/10 active:bg-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 transition-colors;
+    }
+    .btn-compact {
+        @apply min-h-[36px] px-4 py-1.5 text-sm;
+    }
+
+    /* ---------- Surfaces ---------- */
+    .card-lux {
+        @apply bg-card border border-gold/15 rounded-lg shadow-subtle;
+    }
+
+    /* ---------- Typography helpers ---------- */
+    .eyebrow {
+        @apply text-gold tracking-[0.25em] text-xs font-semibold uppercase;
+        display: block;
+        line-height: 1.7;
+        padding-top: 0.5rem;
+    }
+    /* Stepper numerals: sans + lining figures so digits align vertically. */
+    .step-num {
+        font-family: Inter, Figtree, ui-sans-serif, system-ui, sans-serif;
+        font-variant-numeric: lining-nums tabular-nums;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.25rem;
+        line-height: 1;
+    }
+    .clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .lead {
+        @apply text-cream/80 text-base leading-relaxed;
+    }
+
+    /* ---------- Forms ---------- */
+    .input-lux {
+        @apply block w-full min-h-[44px] rounded-lg bg-coal border border-gold/25 text-cream placeholder:text-muted focus:border-gold focus:ring-gold disabled:opacity-50 disabled:cursor-not-allowed aria-[invalid=true]:border-red-400/60;
+    }
+    .input-lux::placeholder {
+        color: #b8b8b8;
+        opacity: 1;
+    }
+    /* Same 44px rhythm for date / time / select so rows align. */
+    input[type='date'].input-lux,
+    input[type='time'].input-lux,
+    select.input-lux {
+        height: 44px;
+    }
+    textarea.input-lux {
+        height: auto;
+        min-height: 44px;
+    }
+    .input-lux:focus {
+        --tw-ring-color: #d4af37;
+        border-color: #d4af37;
+    }
+    /* Custom −/+ stepper buttons replacing native number spinners.
+       Same gold outline language as step-3 dish steppers. */
+    .guest-stepper-btn {
+        @apply inline-flex items-center justify-center w-11 h-11 min-h-[44px] min-w-[44px] rounded-lg border border-gold/40 text-gold text-xl leading-none hover:bg-gold/10 active:bg-gold/20 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-gold transition select-none shrink-0;
+        height: 44px;
+    }
+    .label-lux {
+        @apply block text-sm font-medium text-cream/90 mb-1.5;
+    }
+    .field-error {
+        @apply text-red-300 text-sm mt-1.5;
+    }
+    .field-hint {
+        @apply text-muted text-xs mt-1.5;
+    }
+
+    /* ---------- Badges (single source of status color) ---------- */
+    .badge {
+        @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border whitespace-nowrap;
+    }
+    .badge-pending {
+        @apply border-gold/50 text-gold-light bg-gold/10;
+    }
+    .badge-confirmed {
+        @apply border-sky-400/40 text-sky-300 bg-sky-400/10;
+    }
+    .badge-completed {
+        @apply border-emerald-400/40 text-emerald-300 bg-emerald-400/10;
+    }
+    .badge-cancelled {
+        @apply border-cream/20 text-muted bg-cream/5;
+    }
+    .badge-paid {
+        @apply border-emerald-400/40 text-emerald-300 bg-emerald-400/10;
+    }
+    .badge-unpaid {
+        @apply border-gold/40 text-gold-light bg-gold/10;
+    }
+    .badge-attention {
+        @apply border-red-400/40 text-red-300 bg-red-400/10;
+    }
+    .badge-neutral {
+        @apply border-cream/20 text-muted bg-cream/5;
+    }
+
+    /* ---------- Alerts ---------- */
+    .alert {
+        @apply flex items-start gap-3 rounded-lg border p-3.5 text-sm;
+    }
+    .alert-success {
+        @apply border-emerald-400/40 bg-emerald-400/10 text-emerald-200;
+    }
+    .alert-error {
+        @apply border-red-400/40 bg-red-400/10 text-red-200;
+    }
+    .alert-info {
+        @apply border-gold/30 bg-gold/10 text-cream/90;
+    }
+
+    /* ---------- Tables (admin) ---------- */
+    .table-lux {
+        @apply w-full text-sm;
+    }
+    .table-lux thead th {
+        @apply text-left text-xs font-semibold uppercase tracking-wider text-muted border-b border-gold/15 p-3;
+    }
+    .table-lux tbody td {
+        @apply p-3 align-top;
+    }
+    .table-lux tbody tr {
+        @apply border-b border-gold/5 last:border-0 hover:bg-gold/5 transition-colors;
+    }
+
+    /* ---------- Floor-plan seat focus (SVG) ---------- */
+    .table-map .table-seat {
+        cursor: pointer;
+    }
+    .table-map .table-seat:focus {
+        outline: none;
+    }
+    .table-map .table-seat:focus-visible {
+        outline: 2px solid #d4af37;
+        outline-offset: 6px;
+    }
+
+    /* ---------- Loading ---------- */
+    .skeleton {
+        @apply relative overflow-hidden bg-coal rounded-md;
+    }
+    .skeleton::after {
+        content: '';
+        @apply absolute inset-0 -translate-x-full;
+        background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.12), transparent);
+        animation: skeleton-shimmer 1.6s infinite;
+    }
+    @keyframes skeleton-shimmer {
+        100% {
+            transform: translateX(100%);
+        }
+    }
+}
