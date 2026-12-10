@@ -20,6 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Berjalan di belakang Cloudflare Tunnel (reverse proxy): container
+        // hanya menerima HTTP, sedangkan skema/host/port asli dibawa header
+        // X-Forwarded-For/Host/Port/Proto. Percayai semua proxy agar
+        // $request->isSecure() dan URL generator melihat https.
+        $middleware->trustProxies(at: '*');
         $middleware->alias([
             'admin' => EnsureAdmin::class,
         ]);

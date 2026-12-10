@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Reservation;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +22,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // TLS berhenti di Cloudflare Tunnel; container hanya menerima HTTP.
+        // Paksa semua URL yang digenerate (form action, asset, redirect)
+        // memakai https saat production agar tidak ada submit http://.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // Shared navbar data for the admin shell only (read-only, no business logic).
         // Supplies the pending-booking count badge in layouts/admin.
         // Only the aggregate count is shared so filtered lists never leak
